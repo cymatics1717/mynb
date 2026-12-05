@@ -10,6 +10,26 @@
 
 # [NyameBox](https://github.com/qr243vbi/nekobox) / [NekoBox](https://github.com/qr243vbi/nekobox) for PC 
 
+## Build a standalone Linux package
+
+On Linux, run:
+
+```bash
+./script/build_portable_linux.sh
+```
+
+The script configures a compatible GCC toolchain, builds the GUI and core, bundles
+their Qt, Cronet, and shared-library dependencies, and writes a runnable
+directory plus a `.tar.gz` archive under `deployment/`. Set `QT_PREFIX` to the Qt `gcc_64`
+directory, or `Qt6_DIR` to its `lib/cmake/Qt6` directory, when Qt is not
+auto-detected. `BUILD_DIR`, `BUILD_TYPE`, `OUTPUT_DIR`, and `JOBS` can also be
+overridden. For example:
+
+```bash
+Qt6_DIR=/home/wayne/Qt/6.12.1/gcc_64/lib/cmake/Qt6 \
+  ./script/build_portable_linux.sh
+```
+
 Sing-Box command line mode is available now! Just type for additional information: </br>
 `nekobox_core sing-box --help`
  
