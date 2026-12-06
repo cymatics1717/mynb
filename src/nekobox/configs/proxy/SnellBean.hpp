@@ -15,7 +15,7 @@ namespace Configs {
         std::shared_ptr<ObfsModeEnum> obfs_mode = std::make_shared<ObfsModeEnum>(0);
         QString obfs_host = "";
 
-        SnellBean(Configs::ProxyEntity * entity) : AbstractBean(entity, 0) {
+        SnellBean(Configs::ProxyEntity * entity) : AbstractBean(entity, 4) {
         }
         
         INIT_BEAN_MAP

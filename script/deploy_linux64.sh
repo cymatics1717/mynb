@@ -82,13 +82,15 @@ fi
 
 if [[ "$NAIVE" == true ]]
 then
-
-if [[ ! -f "libcronet-linux-${ARCH}.so" ]]
-then
-wget -O "libcronet-linux-${ARCH}.so" "https://github.com/SagerNet/cronet-go/releases/download/$(wget -q -O - https://api.github.com/repos/SagerNet/cronet-go/releases/latest | jq -r .tag_name)/libcronet-linux-${ARCH}.so"
-fi
-cp "libcronet-linux-${ARCH}.so"  "$DEST/libcronet.so"
-
+  if [[ ! -s "$DEST/libcronet.so" && -s "$BUILD/libcronet.so" ]]
+  then
+    cp "$BUILD/libcronet.so" "$DEST/libcronet.so"
+  fi
+  if [[ ! -s "$DEST/libcronet.so" ]]
+  then
+    echo "Pinned libcronet.so for ${ARCH} is missing from the Go build artifact" >&2
+    exit 1
+  fi
 fi
 
 [[ -f "$BUILD/nekobox_core" ]] && cp "$BUILD/nekobox_core" "$DEST"

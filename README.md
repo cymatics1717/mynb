@@ -30,6 +30,19 @@ Qt6_DIR=/home/wayne/Qt/6.12.1/gcc_64/lib/cmake/Qt6 \
   ./script/build_portable_linux.sh
 ```
 
+## Build a standalone Windows package
+
+From an active MSVC x64/ARM64/x86 developer PowerShell, run:
+
+```powershell
+.\script\build_portable_windows.ps1 -QtPrefix C:\Qt\6.12.1\msvc2022_64 `
+  -VcpkgRoot D:\coding\vcpkg
+```
+
+The script builds the GUI and core, verifies that `libcronet.dll` matches the
+version pinned by `go.mod`, deploys the Qt runtime, bundles Xray, and writes a
+portable directory plus ZIP and SHA-256 file under `deployment\`.
+
 Sing-Box command line mode is available now! Just type for additional information: </br>
 `nekobox_core sing-box --help`
  

@@ -319,8 +319,11 @@ add_custom_command(
 
 add_custom_target(core_server ALL DEPENDS "${DESTDIR}/nekobox_core${EXE_SUFFIX}")
 
-if(BUNDLE_CRONET AND GOOS STREQUAL "linux")
-    set(CRONET_MODULE "github.com/sagernet/cronet-go/lib/linux_${GOARCH}")
+if(BUNDLE_CRONET AND
+        (GOOS STREQUAL "linux" OR GOOS STREQUAL "windows") AND
+        (GOARCH STREQUAL "amd64" OR GOARCH STREQUAL "arm64"))
+    set(CRONET_PLATFORM "${GOOS}_${GOARCH}")
+    set(CRONET_MODULE "github.com/sagernet/cronet-go/lib/${CRONET_PLATFORM}")
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E chdir "${GO_SOURCE_DIR}/server"
             "${GOCMD}" list -m -f "{{.Dir}}" "${CRONET_MODULE}"
@@ -332,22 +335,36 @@ if(BUNDLE_CRONET AND GOOS STREQUAL "linux")
         message(FATAL_ERROR
             "Cannot resolve pinned Cronet module ${CRONET_MODULE}; run go mod download")
     endif()
-    set(CRONET_SOURCE "${CRONET_MODULE_DIR}/libcronet.so")
+    if(GOOS STREQUAL "windows")
+        set(CRONET_FILENAME "libcronet.dll")
+    else()
+        set(CRONET_FILENAME "libcronet.so")
+    endif()
+    set(CRONET_SOURCE "${CRONET_MODULE_DIR}/${CRONET_FILENAME}")
+    if(GOOS STREQUAL "linux")
+        set(CRONET_PERMISSION_COMMAND chmod 755 "${DESTDIR}/${CRONET_FILENAME}")
+    else()
+        set(CRONET_PERMISSION_COMMAND "${CMAKE_COMMAND}" -E true)
+    endif()
 
     if(EXISTS "${CRONET_SOURCE}")
         add_custom_command(
-            OUTPUT "${DESTDIR}/libcronet.so"
+            OUTPUT "${DESTDIR}/${CRONET_FILENAME}"
             COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CRONET_SOURCE}" "${DESTDIR}/libcronet.so"
-            COMMAND chmod 755 "${DESTDIR}/libcronet.so"
+                "${CRONET_SOURCE}" "${DESTDIR}/${CRONET_FILENAME}"
+            COMMAND ${CRONET_PERMISSION_COMMAND}
             DEPENDS "${CRONET_SOURCE}"
             COMMENT "Preparing Cronet runtime for naive outbound"
             VERBATIM
         )
-        add_custom_target(cronet_runtime ALL DEPENDS "${DESTDIR}/libcronet.so")
-        add_dependencies(nekobox cronet_runtime)
-        install(PROGRAMS "${DESTDIR}/libcronet.so"
-            DESTINATION "${PROGRAMPREFIX}" COMPONENT core)
+        add_custom_target(cronet_runtime ALL DEPENDS "${DESTDIR}/${CRONET_FILENAME}")
+        if(TARGET nekobox)
+            add_dependencies(nekobox cronet_runtime)
+        endif()
+        if(UNIX)
+            install(PROGRAMS "${DESTDIR}/${CRONET_FILENAME}"
+                DESTINATION "${PROGRAMPREFIX}" COMPONENT core)
+        endif()
     else()
         message(FATAL_ERROR "Pinned Cronet library is missing: ${CRONET_SOURCE}")
     endif()
